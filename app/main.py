@@ -1,7 +1,6 @@
-import string
+
 import logging
 import time
-import re
 import os
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -10,6 +9,7 @@ from pydantic import AnyHttpUrl, BaseModel, Field
 from sqlalchemy.orm import Session
 from redis import Redis
 from uuid import uuid4
+from app.short_code import is_valid_short_code
 
 from .services.url_service import ShortCodeGenerationError, create_short_url
 from .services.redirect_service import URLExpiredError, URLNotFoundError, get_original_url
@@ -19,7 +19,6 @@ from .rate_limit import enforce_create_rate_limit
 from .logging_config import configure_logging
 from .request_context import current_request_id
 
-ALPHABET = string.ascii_letters + string.digits
 
 
 configure_logging()
@@ -134,7 +133,7 @@ def redirect(
     cache: Redis = Depends(get_cache),
 ):
     # Validate short code before accessing storage
-    if not re.fullmatch(r"[A-Za-z0-9]{8}", code):
+    if not is_valid_short_code(code):
         raise HTTPException(
             status_code=404,
             detail="URL not found",

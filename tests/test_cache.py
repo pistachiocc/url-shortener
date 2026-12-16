@@ -1,6 +1,8 @@
 import json
 from datetime import datetime, timedelta, timezone
 
+from app.short_code import SHORT_CODE_ALPHABET, SHORT_CODE_LENGTH
+
 from redis.exceptions import ConnectionError as RedisConnectionError
 from sqlalchemy.orm import Session
 
@@ -58,7 +60,7 @@ def test_redirect_redis_unavailable(client, cache, monkeypatch):
 
 
 def test_redirect_expired_cache(client, cache):
-    code = "expired1"
+    code = SHORT_CODE_ALPHABET[0] * SHORT_CODE_LENGTH
     cache_key = f"url:{code}"
 
     expired_at = datetime.now(timezone.utc) - timedelta(seconds=10)

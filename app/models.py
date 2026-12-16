@@ -1,5 +1,7 @@
 from datetime import datetime
 
+from app.short_code import SHORT_CODE_LENGTH
+
 from sqlalchemy import (
     BigInteger,
     DateTime,
@@ -23,7 +25,7 @@ class URL(Base):
     )
 
     short_code: Mapped[str] = mapped_column(
-        String(8),
+        String(SHORT_CODE_LENGTH),
         unique=True,
         nullable=False,
     )
