@@ -1,14 +1,15 @@
 from datetime import datetime, timedelta, timezone
 
 import pytest
+from unittest.mock import Mock
 from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from psycopg.errors import NotNullViolation
 
 from sqlalchemy.orm import Session
 from app.models import URL
-from app.services.url_service import create_short_url
-from app.short_code import SHORT_CODE_ALPHABET, SHORT_CODE_LENGTH, SHORT_CODE_MAX_RETRIES
+from app.services.url_service import create_short_url, MAX_RETRIES
+from app.short_code import SHORT_CODE_ALPHABET, SHORT_CODE_LENGTH, generate_short_code
 
 
 def test_create_short_url(client):
@@ -23,6 +24,13 @@ def test_create_short_url(client):
     assert len(data["code"]) == SHORT_CODE_LENGTH
     assert all(char in SHORT_CODE_ALPHABET for char in data["code"])
     assert data["short_url"].endswith(data["code"])
+
+
+def test_generate_short_code():
+    code = generate_short_code()
+
+    assert len(code) == SHORT_CODE_LENGTH
+    assert all(char in SHORT_CODE_ALPHABET for char in code)
 
 
 def test_redirect(client):
@@ -102,17 +110,11 @@ def test_create_retires_on_short_code_collision(
         session.commit()
 
     # Force the first generated code to collide
-    generated_chars = iter(existing_code + new_code)
-    calls = 0
-
-    def fake_choice(alphabet):
-        nonlocal calls
-        calls += 1
-        return next(generated_chars)
+    generator = Mock(side_effect=[existing_code, new_code])
 
     monkeypatch.setattr(
-        "app.services.url_service.secrets.choice",
-        fake_choice,
+        "app.services.url_service.generate_short_code",
+        generator,
     )
 
     response = client.post(
@@ -122,7 +124,7 @@ def test_create_retires_on_short_code_collision(
 
     assert response.status_code == 201
     assert response.json()["code"] == new_code
-    assert calls == SHORT_CODE_LENGTH * 2
+    assert generator.call_count ==  2
 
 
 def test_create_does_not_retry_other_integrity_errors(
@@ -180,18 +182,11 @@ def test_create_returns_503_after_max_collisions(
         )
         session.commit()
 
-    calls = 0
+    generator = Mock(return_value=existing_code)
 
-    def fake_choice(alphabet):
-        nonlocal calls
-        char = existing_code[calls % len(existing_code)]
-        calls += 1
-        return char
-
-    # Every attempt generates the same short code
     monkeypatch.setattr(
-        "app.services.url_service.secrets.choice",
-        fake_choice,
+        "app.services.url_service.generate_short_code",
+        generator,
     )
 
     response = client.post(
@@ -202,7 +197,7 @@ def test_create_returns_503_after_max_collisions(
     assert response.status_code == 503
     assert response.json()["detail"] == "Could not generate unique short code"
 
-    assert calls == SHORT_CODE_LENGTH * SHORT_CODE_MAX_RETRIES
+    assert generator.call_count == MAX_RETRIES
 
 
 def test_expiring_url(client):
@@ -288,10 +283,10 @@ def test_health(client):
 @pytest.mark.parametrize(
     "code",
     [
-        SHORT_CODE_ALPHABET[0] * (SHORT_CODE_LENGTH - 1),  # 1文字短い
-        SHORT_CODE_ALPHABET[0] * (SHORT_CODE_LENGTH + 1),  # 1文字長い
-        SHORT_CODE_ALPHABET[0] * (SHORT_CODE_LENGTH - 1) + "-",  # 禁止文字
-        SHORT_CODE_ALPHABET[0] * (SHORT_CODE_LENGTH - 1) + "_",  # 禁止文字
+        SHORT_CODE_ALPHABET[0] * (SHORT_CODE_LENGTH - 1),  # 1 character too short
+        SHORT_CODE_ALPHABET[0] * (SHORT_CODE_LENGTH + 1),  # 1 character too long
+        SHORT_CODE_ALPHABET[0] * (SHORT_CODE_LENGTH - 1) + "-",  # Invalid character
+        SHORT_CODE_ALPHABET[0] * (SHORT_CODE_LENGTH - 1) + "_",  # Invalid character
     ],
 )
 def test_invalid_short_code_skips_storage(

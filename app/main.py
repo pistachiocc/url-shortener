@@ -1,4 +1,3 @@
-
 import logging
 import time
 import os
@@ -9,8 +8,8 @@ from pydantic import AnyHttpUrl, BaseModel, Field
 from sqlalchemy.orm import Session
 from redis import Redis
 from uuid import uuid4
-from app.short_code import is_valid_short_code
 
+from .short_code import is_valid_short_code
 from .services.url_service import ShortCodeGenerationError, create_short_url
 from .services.redirect_service import URLExpiredError, URLNotFoundError, get_original_url
 from .database import get_db

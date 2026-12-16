@@ -1,7 +1,5 @@
 from datetime import datetime
 
-from app.short_code import SHORT_CODE_LENGTH
-
 from sqlalchemy import (
     BigInteger,
     DateTime,
@@ -11,6 +9,8 @@ from sqlalchemy import (
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column
+
+from .short_code import SHORT_CODE_LENGTH
 
 from .database import Base
 
