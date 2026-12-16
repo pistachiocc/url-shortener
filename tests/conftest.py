@@ -1,10 +1,10 @@
 import os
 
+import fakeredis
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
 from sqlalchemy.engine import make_url
-import fakeredis
+from sqlalchemy.orm import Session
 
 from app.cache import get_cache
 
@@ -25,7 +25,6 @@ os.environ["DATABASE_URL"] = test_database_url
 
 from app.database import engine, get_db
 from app.main import app
-
 
 # Safety check
 if engine.url.database != "shortener_test":

@@ -1,14 +1,14 @@
 from datetime import datetime, timedelta, timezone
+from unittest.mock import Mock
 
 import pytest
-from unittest.mock import Mock
+from psycopg.errors import NotNullViolation
 from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
-from psycopg.errors import NotNullViolation
-
 from sqlalchemy.orm import Session
+
 from app.models import URL
-from app.services.url_service import create_short_url, MAX_RETRIES
+from app.services.url_service import MAX_RETRIES, create_short_url
 from app.short_code import SHORT_CODE_ALPHABET, SHORT_CODE_LENGTH, generate_short_code
 
 

@@ -10,9 +10,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from .short_code import SHORT_CODE_LENGTH
-
 from .database import Base
+from .short_code import SHORT_CODE_LENGTH
 
 
 class URL(Base):

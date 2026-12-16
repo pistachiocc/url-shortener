@@ -1,10 +1,10 @@
 import json
 from datetime import datetime, timedelta, timezone
 
-from app.short_code import SHORT_CODE_ALPHABET, SHORT_CODE_LENGTH
-
 from redis.exceptions import ConnectionError as RedisConnectionError
 from sqlalchemy.orm import Session
+
+from app.short_code import SHORT_CODE_ALPHABET, SHORT_CODE_LENGTH
 
 
 def create_short_url(client):
