@@ -1,5 +1,3 @@
-import secrets
-import string
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
@@ -7,11 +5,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models import URL
+from app.short_code import generate_short_code
 
-
-ALPHABET = string.ascii_letters + string.digits
 MAX_RETRIES = 5
-
 
 @dataclass(frozen=True)
 class CreatedURL:
@@ -36,7 +32,7 @@ def create_short_url(
         )
 
     for _ in range(MAX_RETRIES):
-        code = "".join(secrets.choice(ALPHABET) for _ in range(8))
+        code = generate_short_code()
 
         url = URL(
             short_code=code,
