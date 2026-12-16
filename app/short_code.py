@@ -11,6 +11,6 @@ def is_valid_short_code(code: str) -> bool:
         and all(char in SHORT_CODE_ALPHABET for char in code)
     )
 
+
 def generate_short_code() -> str:
-    code = "".join(secrets.choice(SHORT_CODE_ALPHABET) for _ in range(SHORT_CODE_LENGTH))
-    return code
+    return "".join(secrets.choice(SHORT_CODE_ALPHABET) for _ in range(SHORT_CODE_LENGTH))

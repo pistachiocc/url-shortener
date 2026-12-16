@@ -124,7 +124,7 @@ def test_create_retires_on_short_code_collision(
 
     assert response.status_code == 201
     assert response.json()["code"] == new_code
-    assert generator.call_count ==  2
+    assert generator.call_count == 2
 
 
 def test_create_does_not_retry_other_integrity_errors(

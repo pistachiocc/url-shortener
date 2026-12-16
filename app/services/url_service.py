@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models import URL
-from app.short_code import SHORT_CODE_ALPHABET, SHORT_CODE_LENGTH, generate_short_code
+from app.short_code import generate_short_code
 
 MAX_RETRIES = 5
 
