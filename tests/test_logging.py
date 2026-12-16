@@ -1,14 +1,14 @@
+import asyncio
 import json
 import logging
-import asyncio
-import httpx
-
-from uuid import UUID
 from io import StringIO
+from uuid import UUID
+
+import httpx
+from redis.exceptions import ConnectionError as RedisConnectionError
 
 from app.logging_config import JSONFormatter
 from app.main import app
-from redis.exceptions import ConnectionError as RedisConnectionError
 
 
 def test_json_formatter():

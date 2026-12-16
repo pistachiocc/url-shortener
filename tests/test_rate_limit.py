@@ -6,6 +6,7 @@ from app import rate_limit
 from app.main import app
 from app.models import URL
 
+
 def create_url(client):
     return client.post(
         "/api/v1/urls",

@@ -1,5 +1,5 @@
-import string
 import secrets
+import string
 
 SHORT_CODE_LENGTH = 8
 SHORT_CODE_ALPHABET = string.ascii_letters + string.digits

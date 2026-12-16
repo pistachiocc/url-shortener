@@ -1,10 +1,10 @@
 import json
 import logging
 import sys
-
 from datetime import datetime, timezone
 
 from .request_context import current_request_id
+
 
 class JSONFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
