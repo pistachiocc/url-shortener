@@ -14,8 +14,7 @@ from app.short_code import SHORT_CODE_ALPHABET, SHORT_CODE_LENGTH, generate_shor
 
 def test_create_short_url(client):
     response = client.post(
-        "/api/v1/urls",
-        json={"long_url": "https://example.com/articles/123"}
+        "/api/v1/urls", json={"long_url": "https://example.com/articles/123"}
     )
 
     assert response.status_code == 201
@@ -90,9 +89,7 @@ def test_duplicate_short_code(client, db_connection):
         session.rollback()
 
 
-def test_create_retires_on_short_code_collision(
-    client, db_connection, monkeypatch
-):
+def test_create_retires_on_short_code_collision(client, db_connection, monkeypatch):
     existing_code = SHORT_CODE_ALPHABET[0] * SHORT_CODE_LENGTH
     new_code = SHORT_CODE_ALPHABET[1] * SHORT_CODE_LENGTH
 
@@ -127,9 +124,7 @@ def test_create_retires_on_short_code_collision(
     assert generator.call_count == 2
 
 
-def test_create_does_not_retry_other_integrity_errors(
-    db_connection, monkeypatch
-):
+def test_create_does_not_retry_other_integrity_errors(db_connection, monkeypatch):
     calls = 0
 
     def failing_commit(session):
@@ -139,9 +134,7 @@ def test_create_does_not_retry_other_integrity_errors(
         raise IntegrityError(
             statement="INSERT INTO urls ...",
             params={},
-            orig=NotNullViolation(
-                "Simulated NOT NULL violation"
-            ),
+            orig=NotNullViolation("Simulated NOT NULL violation"),
         )
 
     monkeypatch.setattr(
@@ -156,17 +149,13 @@ def test_create_does_not_retry_other_integrity_errors(
     ) as session:
         with pytest.raises(IntegrityError):
             create_short_url(
-                db=session,
-                original_url="https://example.com",
-                expires_in_seconds=None
+                db=session, original_url="https://example.com", expires_in_seconds=None
             )
 
     assert calls == 1
 
 
-def test_create_returns_503_after_max_collisions(
-    client, db_connection, monkeypatch
-):
+def test_create_returns_503_after_max_collisions(client, db_connection, monkeypatch):
     existing_code = SHORT_CODE_ALPHABET[0] * SHORT_CODE_LENGTH
 
     # Insert an existing short code
@@ -241,10 +230,7 @@ def test_expired_url(client, db_connection):
         session.execute(
             update(URL)
             .where(URL.short_code == code)
-            .values(
-                expires_at=datetime.now(timezone.utc)
-                - timedelta(seconds=1)
-            )
+            .values(expires_at=datetime.now(timezone.utc) - timedelta(seconds=1))
         )
         session.commit()
 
@@ -289,13 +275,9 @@ def test_health(client):
         SHORT_CODE_ALPHABET[0] * (SHORT_CODE_LENGTH - 1) + "_",  # Invalid character
     ],
 )
-def test_invalid_short_code_skips_storage(
-    client, cache, monkeypatch, code
-):
+def test_invalid_short_code_skips_storage(client, cache, monkeypatch, code):
     def fail_storage_access(*arg, **kwargs):
-        raise AssertionError(
-            "Invalid short code should not access storage"
-        )
+        raise AssertionError("Invalid short code should not access storage")
 
     monkeypatch.setattr(
         cache,
@@ -312,14 +294,10 @@ def test_invalid_short_code_skips_storage(
     response = client.get(f"/{code}")
 
     assert response.status_code == 404
-    assert response.json() == {
-        "detail": "URL not found"
-    }
+    assert response.json() == {"detail": "URL not found"}
 
 
-def test_create_uses_configured_public_base_url(
-    client, monkeypatch
-):
+def test_create_uses_configured_public_base_url(client, monkeypatch):
     monkeypatch.setattr(
         "app.main.PUBLIC_BASE_URL",
         "https://short.example.com",
@@ -335,6 +313,4 @@ def test_create_uses_configured_public_base_url(
 
     data = response.json()
 
-    assert data["short_url"] == (
-        f"https://short.example.com/{data['code']}"
-    )
+    assert data["short_url"] == (f"https://short.example.com/{data['code']}")

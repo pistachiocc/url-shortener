@@ -42,7 +42,7 @@ def get_original_url(
             },
         )
     else:
-        if  cached is None:
+        if cached is None:
             logger.info(
                 "Redis cache miss",
                 extra={
@@ -59,7 +59,9 @@ def get_original_url(
 
             original_url = data["original_url"]
 
-            if not isinstance(original_url, str) or not original_url.startswith(("http://", "https://")):
+            if not isinstance(original_url, str) or not original_url.startswith(
+                ("http://", "https://")
+            ):
                 raise ValueError("Invalid cached URL")
 
             expires_at = (
@@ -80,7 +82,7 @@ def get_original_url(
             )
 
             return original_url
-        
+
         except (ValueError, TypeError, KeyError):
             logger.warning(
                 "Invalid Redis cache entry; falling back to PostgreSQL",
@@ -91,9 +93,7 @@ def get_original_url(
             )
 
     # 2. Query PostgreSQL on cache miss or Redis failure
-    url = db.scalar(
-        select(URL).where(URL.short_code == code)
-    )
+    url = db.scalar(select(URL).where(URL.short_code == code))
 
     if url is None:
         raise URLNotFoundError("URL not found")
@@ -113,9 +113,7 @@ def get_original_url(
         data = {
             "original_url": url.original_url,
             "expires_at": (
-                url.expires_at.isoformat()
-                if url.expires_at is not None
-                else None
+                url.expires_at.isoformat() if url.expires_at is not None else None
             ),
         }
 
@@ -129,4 +127,3 @@ def get_original_url(
             pass
 
     return url.original_url
-    

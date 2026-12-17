@@ -1,7 +1,7 @@
 """create urls table
 
 Revision ID: 6c49dadb8260
-Revises: 
+Revises:
 Create Date: 2026-10-12 04:42:43.495794
 
 """
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '6c49dadb8260'
+revision: str = "6c49dadb8260"
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None

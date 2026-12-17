@@ -9,8 +9,7 @@ from sqlalchemy.orm import Session
 from app.cache import get_cache
 
 DEFAULT_TEST_DATABASE_URL = (
-    "postgresql+psycopg://shortener:dev_password"
-    "@localhost:5433/shortener_test"
+    "postgresql+psycopg://shortener:dev_password@localhost:5433/shortener_test"
 )
 
 test_database_url = os.getenv(
@@ -49,7 +48,6 @@ def client(db_connection, cache):
             join_transaction_mode="create_savepoint",
         ) as session:
             yield session
-
 
     app.dependency_overrides[get_db] = override_get_db
     app.dependency_overrides[get_cache] = lambda: cache
