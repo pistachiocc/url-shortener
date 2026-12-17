@@ -37,9 +37,7 @@ class JSONFormatter(logging.Formatter):
                 log_data[field] = getattr(record, field)
 
         if record.exc_info:
-            log_data["exception"] = self.formatException(
-                record.exc_info
-            )
+            log_data["exception"] = self.formatException(record.exc_info)
 
         return json.dumps(log_data, ensure_ascii=False)
 
@@ -50,15 +48,10 @@ def configure_logging() -> None:
     logger.propagate = False
 
     # Prevent duplicate handlers
-    if any(
-        isinstance(handler.formatter, JSONFormatter)
-        for handler in logger.handlers
-    ):
+    if any(isinstance(handler.formatter, JSONFormatter) for handler in logger.handlers):
         return
 
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JSONFormatter())
 
     logger.addHandler(handler)
-
-

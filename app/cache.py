@@ -9,5 +9,6 @@ redis_client = Redis.from_url(
     socket_timeout=0.2,
 )
 
+
 def get_cache() -> Redis:
     return redis_client

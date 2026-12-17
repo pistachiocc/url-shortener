@@ -45,4 +45,3 @@ class URL(Base):
         nullable=True,
         index=True,
     )
-

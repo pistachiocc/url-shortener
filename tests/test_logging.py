@@ -91,8 +91,7 @@ def test_redis_cache_hit_and_miss_logging(client, caplog):
         first_events = [
             record.event
             for record in caplog.records
-            if record.name == logger.name
-            and hasattr(record, "event")
+            if record.name == logger.name and hasattr(record, "event")
         ]
 
         # Second redirect: cache hit
@@ -106,8 +105,7 @@ def test_redis_cache_hit_and_miss_logging(client, caplog):
         second_events = [
             record.event
             for record in caplog.records
-            if record.name == logger.name
-            and hasattr(record, "event")
+            if record.name == logger.name and hasattr(record, "event")
         ]
 
     finally:
@@ -120,14 +118,9 @@ def test_redis_cache_hit_and_miss_logging(client, caplog):
     assert second_events == ["redis_cache_hit"]
 
 
-def test_redis_unavailable_logging(
-    client, cache, caplog, monkeypatch
-):
+def test_redis_unavailable_logging(client, cache, caplog, monkeypatch):
     # Create a short URL while Redis is available
-    response = client.post(
-        "/api/v1/urls",
-        json={"long_url": "https://example.com"}
-    )
+    response = client.post("/api/v1/urls", json={"long_url": "https://example.com"})
     assert response.status_code == 201
     code = response.json()["code"]
 
@@ -152,16 +145,9 @@ def test_redis_unavailable_logging(
     assert response.status_code == 302
     assert response.headers["location"] == "https://example.com/"
 
-    records = [
-        record
-        for record in caplog.records
-        if record.name == logger.name
-    ]
+    records = [record for record in caplog.records if record.name == logger.name]
 
-    events = [
-        getattr(record, "event", None)
-        for record in caplog.records
-    ]
+    events = [getattr(record, "event", None) for record in caplog.records]
 
     assert "redis_cache_unavailable" in events
     assert "redis_cache_miss" not in events
@@ -169,8 +155,7 @@ def test_redis_unavailable_logging(
     warning_records = [
         record
         for record in records
-        if getattr(record, "event", None)
-        == "redis_cache_unavailable"
+        if getattr(record, "event", None) == "redis_cache_unavailable"
     ]
 
     assert warning_records[0].levelname == "WARNING"
@@ -221,16 +206,10 @@ def test_request_id_correlates_http_and_cache_logs(client):
 
     try:
         # First request: cache miss
-        first = client.get(
-            f"/{code}",
-            follow_redirects=False
-        )
+        first = client.get(f"/{code}", follow_redirects=False)
 
         # Second request: cache hit
-        second = client.get(
-            f"/{code}",
-            follow_redirects=False
-        )
+        second = client.get(f"/{code}", follow_redirects=False)
     finally:
         app_logger.removeHandler(handler)
         handler.close()
@@ -243,33 +222,19 @@ def test_request_id_correlates_http_and_cache_logs(client):
 
     assert first_id != second_id
 
-    logs = [
-        json.loads(line)
-        for line in output.getvalue().splitlines()
-    ]
+    logs = [json.loads(line) for line in output.getvalue().splitlines()]
 
     # Find events belonging to each HTTP request
-    first_events = [
-        log["event"]
-        for log in logs
-        if log.get("request_id") == first_id
-    ]
+    first_events = [log["event"] for log in logs if log.get("request_id") == first_id]
 
-    second_events = [
-        log["event"]
-        for log in logs
-        if log.get("request_id") == second_id
-    ]
+    second_events = [log["event"] for log in logs if log.get("request_id") == second_id]
 
     assert first_events == [
         "redis_cache_miss",
         "http_request",
     ]
 
-    assert second_events == [
-        "redis_cache_hit",
-        "http_request"
-    ]
+    assert second_events == ["redis_cache_hit", "http_request"]
 
 
 def test_concurrent_request_ids_are_isolated():
@@ -283,10 +248,7 @@ def test_concurrent_request_ids_are_isolated():
             base_url="http://testserver",
         ) as client:
             return await asyncio.gather(
-                *(
-                    client.get("/health")
-                    for _ in range(request_count)
-                )
+                *(client.get("/health") for _ in range(request_count))
             )
 
     # Capture formatted JSON logs
@@ -304,51 +266,33 @@ def test_concurrent_request_ids_are_isolated():
         handler.close()
 
     # All requests should succeed
-    assert all(
-        response.status_code == 200
-        for response in responses
-    )
+    assert all(response.status_code == 200 for response in responses)
 
-    request_ids = [
-        response.headers["X-Request-ID"]
-        for response in responses
-    ]
+    request_ids = [response.headers["X-Request-ID"] for response in responses]
 
     # Every concurrent request must have a unique ID
     assert len(set(request_ids)) == request_count
 
     # Verify that each ID is a valid UUID v4
-    assert all(
-        UUID(request_id).version == 4
-        for request_id in request_ids
-    )
+    assert all(UUID(request_id).version == 4 for request_id in request_ids)
 
-    logs = [
-        json.loads(line)
-        for line in output.getvalue().splitlines()
-    ]
+    logs = [json.loads(line) for line in output.getvalue().splitlines()]
 
     http_logs = [
         log
         for log in logs
-        if log.get("event") == "http_request"
-        and log.get("path") == "/health"
+        if log.get("event") == "http_request" and log.get("path") == "/health"
     ]
 
     assert len(http_logs) == request_count
 
     # Logged IDs must match HTTP response IDs
-    logged_ids = {
-        log["request_id"]
-        for log in http_logs
-    }
+    logged_ids = {log["request_id"] for log in http_logs}
 
     assert logged_ids == set(request_ids)
 
 
-def test_unhandled_exception_returns_request_id(
-    client, monkeypatch
-):
+def test_unhandled_exception_returns_request_id(client, monkeypatch):
     def falling_lookup(*args, **kwargs):
         raise RuntimeError("Simulated backend failure")
 
@@ -378,16 +322,9 @@ def test_unhandled_exception_returns_request_id(
     request_id = response.headers["X-Request-ID"]
     assert UUID(request_id).version == 4
 
-    logs = [
-        json.loads(line)
-        for line in output.getvalue().splitlines()
-    ]
+    logs = [json.loads(line) for line in output.getvalue().splitlines()]
 
-    error_logs = [
-        log
-        for log in logs
-        if log.get("event") == "http_request_error"
-    ]
+    error_logs = [log for log in logs if log.get("event") == "http_request_error"]
 
     assert len(error_logs) == 1
     assert error_logs[0]["request_id"] == request_id

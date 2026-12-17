@@ -8,10 +8,8 @@ from app.models import URL
 
 
 def create_url(client):
-    return client.post(
-        "/api/v1/urls",
-        json={"long_url": "https://example.com"}
-    )
+    return client.post("/api/v1/urls", json={"long_url": "https://example.com"})
+
 
 def test_rate_limit_exceeded(client, monkeypatch):
     # Freeze time within one fixed window
@@ -73,7 +71,7 @@ def test_rate_limit_per_ip(client, monkeypatch):
             app,
             client=("198.51.100.2", 50000),
         ) as client_b,
-    ): 
+    ):
         for _ in range(10):
             assert create_url(client_a).status_code == 201
 
@@ -99,9 +97,7 @@ def test_rate_limit_redis_unavailable(client, cache, monkeypatch):
     assert response.status_code == 201
 
 
-def test_rate_limit_does_not_write_to_db(
-    client, db_connection, monkeypatch
-):
+def test_rate_limit_does_not_write_to_db(client, db_connection, monkeypatch):
     monkeypatch.setattr(
         rate_limit,
         "current_time_seconds",

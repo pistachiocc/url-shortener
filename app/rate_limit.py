@@ -16,15 +16,12 @@ WINDOW_SECONDS = 60
 def current_time_seconds() -> int:
     return int(time.time())
 
+
 def enforce_create_rate_limit(
     request: Request,
     cache: Redis = Depends(get_cache),
 ) -> None:
-    client_ip = (
-        request.client.host
-        if request.client is not None
-        else "unknown"
-    )
+    client_ip = request.client.host if request.client is not None else "unknown"
 
     now = current_time_seconds()
     window = now // WINDOW_SECONDS
